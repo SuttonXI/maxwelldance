@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>maxwelldance</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#000; }
+    body { display:flex; align-items:center; justify-content:center; min-height:100svh; }
+    #danceVideo { display:block; width:100%; height:100%; object-fit:contain; background:#000; }
+    #girl {
+      position:fixed; z-index:2; pointer-events:none;
+      width:clamp(88px, 24vw, 132px); height:auto;
+      left:12%; top:18%; transform:translate(-50%,-50%) rotate(0deg);
+      animation:girlOrbit 8s linear infinite; user-select:none; -webkit-user-drag:none;
+    }
+    @keyframes girlOrbit {
+      0% { left:12%; top:18%; transform:translate(-50%,-50%) rotate(0deg); }
+      25% { left:86%; top:23%; transform:translate(-50%,-50%) rotate(360deg); }
+      50% { left:82%; top:82%; transform:translate(-50%,-50%) rotate(720deg); }
+      75% { left:14%; top:78%; transform:translate(-50%,-50%) rotate(1080deg); }
+      100% { left:12%; top:18%; transform:translate(-50%,-50%) rotate(1440deg); }
+    }
+    .sound-button, .replay-button {
+      position:fixed; z-index:3; border:1px solid rgba(255,255,255,.25);
+      color:#fff; background:rgba(0,0,0,.55); backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; cursor:pointer;
+    }
+    .sound-button {
+      right:max(18px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom));
+      width:46px; height:46px; border-radius:50%; font-size:19px;
+    }
+    .replay-button {
+      left:50%; top:50%; transform:translate(-50%,-50%);
+      padding:14px 22px; border-radius:999px; font-size:15px;
+    }
+    [hidden] { display:none !important; }
+    @media (prefers-reduced-motion:reduce) { #girl { animation-duration:20s; } }
+  </style>
+</head>
+<body>
+  <video id="danceVideo" autoplay muted playsinline preload="auto">
+    <source src="/maxwelldance.mp4" type="video/mp4">
+    Your browser does not support this video.
+  </video>
+  <img id="girl" src="/girl-loop.webp" alt="" aria-hidden="true">
+  <button class="sound-button" id="soundButton" type="button" aria-label="Turn sound on">🔇</button>
+  <button class="replay-button" id="replayButton" type="button" hidden>Replay</button>
+  <script>
+    const video=document.getElementById('danceVideo');
+    const soundButton=document.getElementById('soundButton');
+    const replayButton=document.getElementById('replayButton');
+    video.play().catch(()=>document.addEventListener('pointerdown',startVideo,{once:true}));
+    function startVideo(){video.play().catch(()=>{});}
+    soundButton.addEventListener('click',()=>{
+      video.muted=!video.muted;
+      soundButton.textContent=video.muted?'🔇':'🔊';
+      soundButton.setAttribute('aria-label',video.muted?'Turn sound on':'Turn sound off');
+      if(video.paused)startVideo();
+    });
+    video.addEventListener('ended',()=>{replayButton.hidden=false;});
+    replayButton.addEventListener('click',()=>{
+      replayButton.hidden=true; video.currentTime=0; video.play().catch(()=>{});
+    });
+  </script>
+</body>
+</html>
